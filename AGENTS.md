@@ -16,7 +16,7 @@ them.
 
 ## Environment
 
-- .NET 10 SDK. There is no `global.json`; do not add one.
+- .NET 11 SDK. There is no `global.json`; do not add one.
 - The checkout is CRLF on disk with `core.autocrlf=true` on Windows git, and
   there is no `.gitattributes`. Run git from Windows git only: WSL git sees
   every file as modified, and committing through it creates a line-ending

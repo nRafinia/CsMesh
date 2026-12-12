@@ -583,9 +583,11 @@ public sealed class ExportTests : IDisposable
             var output = Path.Combine(_root, $"{level}.mermaid.svg");
             File.WriteAllLines(input, lines);
 
-            Assert.True(ExternalTool.TryRun("mmdc", $"-i \"{input}\" -o \"{output}\"", out var log),
-                $"{level}/mermaid: {log}");
-            Assert.True(File.Exists(output));
+            // mermaid-cli can finish the drawing and then hang closing its browser. It writes no file
+            // for a diagram it rejects, so a complete SVG is the acceptance even when it was killed.
+            var exited = ExternalTool.TryRun("mmdc", $"-i \"{input}\" -o \"{output}\"", out var log, TimeSpan.FromSeconds(30));
+            var complete = File.Exists(output) && File.ReadAllText(output).TrimEnd().EndsWith("</svg>", StringComparison.Ordinal);
+            Assert.True(complete, $"{level}/mermaid: exited cleanly: {exited}; {log}");
         }
     }
 

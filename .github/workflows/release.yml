@@ -40,10 +40,10 @@ jobs:
           fi
           echo "tag_name and both versions agree: v${VERSION}"
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Restore dependencies
         run: dotnet restore CsMesh.slnx
@@ -91,10 +91,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Publish Native AOT (${{ matrix.target }})
         run: >
@@ -147,16 +147,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Pack pointer package
         run: >
           dotnet pack src/CsMesh/CsMesh.csproj
           -c Release
           -p:PublishAot=true
+          -p:CreateRidSpecificToolPackages=false
           -p:DebugType=none
           -o nupkg-out
 

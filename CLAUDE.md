@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-`csmesh` is a .NET 10 CLI that builds a Roslyn symbol graph of a C# codebase and answers structural
+`csmesh` is a .NET 11 CLI that builds a Roslyn symbol graph of a C# codebase and answers structural
 questions about it (call paths, DI-bound implementations, blast radius, entrypoints) under a hard
 token budget. It ships as a global tool, via npm, and as a Native AOT binary, and is consumed both
 from a shell and as an MCP server by coding agents.
 
 **This repo is the tool itself, and it dogfoods:** `.csmesh/` holds an index of this repository's own
 source, and `.mcp.json` registers the csmesh MCP server. The MCP server binary in `.mcp.json` is the
-**Debug build** (`src/CsMesh/bin/Debug/net10.0/csmesh.exe`) — after changing csmesh, rebuild before
+**Debug build** (`src/CsMesh/bin/Debug/net11.0/csmesh.exe`) — after changing csmesh, rebuild before
 MCP answers reflect the change, and re-index this repo (`csmesh index`) after structural edits, or the
 tool answers stale about itself.
 
@@ -21,7 +21,7 @@ non-`.cs` prose files that several tests pin.
 
 ## Build, test, run
 
-Requires the .NET 10 SDK (`net10.0`). There is no `global.json` pin in this repo.
+Requires the .NET 11 SDK (`net11.0`). There is no `global.json` pin in this repo.
 
 ```bash
 dotnet build CsMesh.slnx -c Release --no-restore        # CI shape

@@ -32,7 +32,7 @@ public static partial class Queries
             // Ordered before the cap so the 20 that print are the 20 the ordering chose, and the
             // remainder is a number the caller can see rather than a silent truncation.
             var allMembers = g.Out(node.Id)
-                .Where(e => e.Kind == EdgeKind.TypeUse && e.Note is "member" or "ctor")
+                .Where(OwnsMember)
                 .Select(e => g.ById(e.To))
                 .Where(n => n != null)
                 .Select(n => n!)
@@ -223,7 +223,7 @@ public static partial class Queries
 
         if (target.Kind is "type" or "interface" or "enum")
         {
-            foreach (var e in g.Out(target.Id).Where(x => x.Kind == EdgeKind.TypeUse))
+            foreach (var e in g.Out(target.Id).Where(OwnsMember))
             {
                 if (g.ById(e.To) is { } m && seen.Add(m.Id)) frontier.Add(m);
             }
