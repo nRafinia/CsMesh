@@ -28,6 +28,13 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
+  <!-- The SDK links with Apple's classic linker on Xcode 15 and 16. For x64 that linker rejects the
+       .NET 11 runtime's own System.Net.Security.Native archive ("unaligned pointer(s)"), so the
+       osx-x64 binary cannot be built with it. arm64 links either way and keeps the SDK default. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'osx-x64'">
+    <UseLdClassicXCodeLinker>false</UseLdClassicXCodeLinker>
+  </PropertyGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="CsMesh.Tests" />
   </ItemGroup>

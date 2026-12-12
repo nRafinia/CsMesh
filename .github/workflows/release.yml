@@ -105,6 +105,14 @@ jobs:
           -p:AssemblyName=csmesh
           -o publish-out
 
+      # osx-x64 overrides the SDK's choice of linker, so a link that succeeds is not enough.
+      - name: Run the binary (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          ./publish-out/csmesh --version
+          ./publish-out/csmesh index --full --no-telemetry
+          ./publish-out/csmesh context BudgetWriter --budget 900 --no-telemetry
+
       - name: Archive binary (Unix)
         if: runner.os != 'Windows'
         run: |
