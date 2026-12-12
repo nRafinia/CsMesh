@@ -124,7 +124,7 @@ public static partial class Queries
         var list = new List<Node> { n };
         if (n.Kind is not ("type" or "interface")) return list;
 
-        foreach (var e in g.Out(n.Id).Where(x => x.Kind == EdgeKind.TypeUse))
+        foreach (var e in g.Out(n.Id).Where(OwnsMember))
         {
             if (g.ById(e.To) is { } member) list.Add(member);
         }

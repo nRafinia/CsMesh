@@ -97,6 +97,14 @@ public static partial class Queries
         && e.Note != "prop";
 
     /// <summary>
+    /// The edge from a type to something it declares. The note is part of the test, not decoration:
+    /// a context's link to its DbSet entity is a TypeUse as well, and expanding a type by kind alone
+    /// made the entity a member of the context, so the entity's callers were reported as its own.
+    /// </summary>
+    private static bool OwnsMember(Edge e) =>
+        e.Kind == EdgeKind.TypeUse && e.Note is "member" or "ctor";
+
+    /// <summary>
     /// Performs a forward call-graph walk tracing outbound invocations and indirection.
     /// </summary>
     public static int Trace(Graph g, Node start, int depth, BudgetWriter w, HashSet<string> dirty,
@@ -292,7 +300,7 @@ public static partial class Queries
 
         if (target.Kind is "type" or "interface" or "enum")
         {
-            foreach (var e in g.Out(target.Id).Where(x => x.Kind == EdgeKind.TypeUse))
+            foreach (var e in g.Out(target.Id).Where(OwnsMember))
             {
                 var m = g.ById(e.To);
                 if (m != null && seen.Add(m.Id)) frontier.Add(new Reach(m, 0, 1.0, null));
@@ -467,8 +475,7 @@ public static partial class Queries
 
         if (target.Kind is "type" or "interface" or "enum")
         {
-            foreach (var e in g.Out(target.Id)
-                         .Where(x => x.Kind == EdgeKind.TypeUse && x.Note is "member" or "ctor"))
+            foreach (var e in g.Out(target.Id).Where(OwnsMember))
             {
                 var m = g.ById(e.To);
                 if (m != null && seen.Add(m.Id)) frontier.Add(new Reach(m, 0, 1.0, null));
@@ -652,7 +659,7 @@ public static partial class Queries
     {
         if (n.Kind is "interface" or "type" or "enum" or "struct") return n.Id;
 
-        var ownerEdge = g.In(n.Id).FirstOrDefault(x => x.Kind == EdgeKind.TypeUse && x.Note is "member" or "ctor");
+        var ownerEdge = g.In(n.Id).FirstOrDefault(OwnsMember);
         if (ownerEdge != null) return ownerEdge.From;
 
         var dot = n.Name.LastIndexOf('.');

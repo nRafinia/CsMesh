@@ -211,7 +211,7 @@ public static partial class Queries
 
         if (target.Kind is "type" or "interface" or "enum")
         {
-            foreach (var e in g.Out(target.Id).Where(x => x.Kind == EdgeKind.TypeUse))
+            foreach (var e in g.Out(target.Id).Where(OwnsMember))
             {
                 if (g.ById(e.To) is { } m && seen.Add(m.Id)) frontier.Add(new Reach(m, 0, 1.0, null));
             }
