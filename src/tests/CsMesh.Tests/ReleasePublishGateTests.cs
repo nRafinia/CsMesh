@@ -91,6 +91,22 @@ public sealed class ReleasePublishGateTests
         Assert.Contains("-p:CopyOutputSymbolsToPublishDirectory=false", command, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The pointer job packs the RID list and nothing else; each RID package comes from its own
+    /// matrix job. Since the .NET 11 SDK an AOT tool pack also builds the host's RID packages from
+    /// inside the pointer pack, which fails with NETSDK1047 because the restore that preceded it
+    /// carried no RID. Without this switch the pointer is never produced and the release stops.
+    /// </summary>
+    [Fact]
+    public void Pointer_pack_does_not_build_the_rid_packages_itself()
+    {
+        var lines = File.ReadAllLines(RepoFile(Path.Combine(".github", "workflows", "release.yml")));
+        var pointer = ParseJobs(lines).Single(job => job.Name == "pack-pointer");
+        var pack = pointer.Steps.Single(step => step.Name == "Pack pointer package");
+
+        Assert.Contains("-p:CreateRidSpecificToolPackages=false", string.Join('\n', pack.Body), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_workflow_has_no_push_trigger()
     {
